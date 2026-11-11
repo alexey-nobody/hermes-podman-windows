@@ -101,9 +101,9 @@ if (-not $BackgroundWorker) {
     if (Test-Path -LiteralPath $LogPath) {
         if ($child.ExitCode -eq 0) {
             $lines = @(Get-Content -LiteralPath $LogPath -Tail 40 -Encoding UTF8)
-            $viewLine = $lines | Where-Object { $_ -like 'HERMES_VIEW:*' } | Select-Object -Last 1
-            if ($viewLine) { Show-HermesSummary ($viewLine.Substring(12) | ConvertFrom-Json) }
-            else { $lines | Where-Object { $_ -like 'HERMES_RESULT:*' } | Select-Object -Last 1 | ForEach-Object { Write-Host ($_.Substring(14).Trim()) } }
+            $resultLine = $lines | Where-Object { $_ -like 'HERMES_VIEW:*' -or $_ -like 'HERMES_RESULT:*' } | Select-Object -Last 1
+            if ($resultLine -like 'HERMES_VIEW:*') { Show-HermesSummary ($resultLine.Substring(12) | ConvertFrom-Json) }
+            elseif ($resultLine) { Write-Host ($resultLine.Substring(14).Trim()) }
         } else {
             Get-Content -LiteralPath $LogPath -Tail 20
             if ($Action -eq 'Network') {
