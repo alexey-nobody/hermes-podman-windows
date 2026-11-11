@@ -1,0 +1,10 @@
+# Минимальные настройки нового экземпляра. Модель выбирается через hermes setup.
+terminal:
+  backend: local
+  cwd: /workspace
+web:
+  backend: keenable
+  search_backend: keenable
+  extract_backend: keenable
+  provider_tier:
+    keenable: free

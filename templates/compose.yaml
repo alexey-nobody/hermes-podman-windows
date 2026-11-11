@@ -1,0 +1,21 @@
+name: ${HERMES_INSTANCE:?Use start.cmd}
+services:
+  hermes:
+    image: localhost/hermes-suite:persistent-packages-v1
+    pull_policy: never
+    build:
+      context: ../../image
+      dockerfile: Containerfile
+    container_name: ${HERMES_INSTANCE:?Use start.cmd}
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ${HERMES_INSTANCE_DIR:?Use start.cmd}/data:/opt/data
+      - ${HERMES_INSTANCE_DIR:?Use start.cmd}/data/workspace:/workspace
+      - ${HERMES_PROJECT_DIR:?Use start.cmd}/templates/hermes-path.sh:/etc/profile.d/hermes-path.sh:ro
+    ports:
+      - "${HERMES_GATEWAY_PORT:-8642}:8642"
+      - "${HERMES_WEBUI_PORT:-8787}:8787"
+      - "${HERMES_DASHBOARD_PORT:-9119}:9119"
+      - "${HERMES_SITE_PORT:-8000}:8000"
+    restart: unless-stopped

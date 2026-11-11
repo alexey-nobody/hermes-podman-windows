@@ -1,0 +1,24 @@
+# Только код запуска. Все реальные экземпляры, ключи и резервные копии локальны.
+/instances/
+/.local/
+/backups/
+.env
+.env.*
+!.env.example
+**/data/
+**/*-volume/
+**/config.yaml
+**/auth.json
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.log
+**/*.pid
+**/__pycache__/
+*.pyc
+*.pem
+*.key
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db

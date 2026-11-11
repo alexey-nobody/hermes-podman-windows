@@ -1,0 +1,25 @@
+FROM docker.io/ascensionoid/hermes-suite@sha256:d6e818361fe742a9de23f77f8fb35c2ce3f0755c287c6088f3d9c85946ffbf92
+
+COPY web-requirements.txt /tmp/hermes-web-requirements.txt
+RUN uv pip install --no-cache --python /opt/hermes/.venv/bin/python \
+      --requirement /tmp/hermes-web-requirements.txt pip==25.3 \
+    && /opt/hermes/.venv/bin/python -c "from ddgs import DDGS; from importlib.metadata import version; assert version('ddgs') == '9.16.1'" \
+    && rm /tmp/hermes-web-requirements.txt
+
+# WebUI runs chat tools in its own venv. Keep its bundled click and other base
+# dependencies unchanged; add the missing search packages and pip explicitly.
+RUN uv pip install --no-cache --no-deps --python /opt/hermes-webui/venv/bin/python \
+      ddgs==9.16.1 primp==2.0.1 lxml==6.1.3 pip==25.3 \
+    && /opt/hermes-webui/venv/bin/python -c "from ddgs import DDGS; import pip; from importlib.metadata import version; assert version('ddgs') == '9.16.1'"
+
+COPY configure-runtime.py /opt/hermes-runtime/configure-runtime.py
+RUN /opt/hermes/.venv/bin/python /opt/hermes-runtime/configure-runtime.py
+
+ENV UV_CONFIG_FILE=/opt/hermes-runtime/uv.toml \
+    UV_CONSTRAINT=/opt/hermes-runtime/base-constraints.txt \
+    PIP_CONSTRAINT=/opt/hermes-runtime/base-constraints.txt \
+    PIP_TARGET=/opt/data/.local/python/hermes-f97608f1-cp313 \
+    NPM_CONFIG_PREFIX=/opt/data/.local \
+    PATH=/opt/hermes/bin:/opt/hermes/.venv/bin:/opt/data/.local/python/hermes-f97608f1-cp313/bin:/opt/data/.local/bin:${PATH}
+
+LABEL local.hermes.ddgs.version="9.16.1" local.hermes.persistent-packages="2-webui"
