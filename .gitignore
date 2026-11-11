@@ -22,3 +22,14 @@
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Личные ключи и типичные файлы учётных данных.
+**/.ssh/
+**/credentials.json
+**/credentials.yaml
+**/secrets.json
+**/secrets.yaml
+id_rsa
+id_ed25519
+*.p12
+*.pfx
